@@ -1,1 +1,189 @@
-
+<!DOCTYPE html>
+<html>
+	<head>
+		<title>Codebeautify.org Text to HTML Converter</title>
+	</head>
+	<body>
+		<p>
+			<!DOCTYPE html>
+			<html lang="bn">
+				<head>
+					<meta charset="UTF-8" />
+					<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+					<title>Typing Tutor Prototype</title>
+					<style> 
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 24px; } 
+    .app { max-width: 920px; margin: 0 auto; } 
+    .stats { display: flex; gap: 16px; margin-bottom: 16px; } 
+    .card { background: #1e293b; padding: 12px 18px; border-radius: 10px; } 
+    .target-box { background: #1e293b; padding: 24px; border-radius: 12px; font-size: 28px; letter-spacing: 3px; text-align: center; margin-bottom: 16px; } 
+    .char.done { color: #22c55e; } 
+    .char.current { background: #38bdf8; color: #0f172a; padding: 2px 6px; border-radius: 4px; } 
+    .char.error { background: #ef4444; color: #fff; padding: 2px 6px; border-radius: 4px; } 
+    .finger-banner { text-align: center; margin-bottom: 16px; font-size: 18px; color: #fbbf24; min-height: 28px; } 
+    .keyboard { display: flex; flex-direction: column; gap: 8px; background: #020617; padding: 16px; border-radius: 14px; } 
+    .row { display: flex; justify-content: center; gap: 6px; } 
+    .key { 
+      min-width: 48px; height: 48px; border-radius: 8px; background: #334155; 
+      display: flex; align-items: center; justify-content: center; font-weight: 600; 
+      border-bottom: 3px solid #0f172a; transition: transform 0.06s, outline 0.06s; 
+    } 
+    .key.space { width: 340px; } 
+    .key.active-target { outline: 3px solid #fbbf24; background: #0284c7; } 
+    .key.pressed { transform: translateY(2px); background: #22c55e; color: #0f172a; } 
+    .key.wrong { background: #ef4444; color: #fff; } 
+    .f-lp { border-top: 4px solid #f43f5e; } 
+    .f-lr { border-top: 4px solid #fb923c; } 
+    .f-lm { border-top: 4px solid #eab308; } 
+    .f-li { border-top: 4px solid #22c55e; } 
+    .f-th { border-top: 4px solid #a855f7; } 
+    .f-ri { border-top: 4px solid #06b6d4; } 
+    .f-rm { border-top: 4px solid #3b82f6; } 
+    .f-rr { border-top: 4px solid #8b5cf6; } 
+    .f-rp { border-top: 4px solid #ec4899; } 
+    select { background: #1e293b; color: #fff; border: 1px solid #475569; padding: 8px 12px; border-radius: 8px; margin-bottom: 14px; } 
+  </style>
+				</head>
+				<body>
+					<div class="app">
+						<h2>Beginner Typing Trainer</h2>
+						<select id="lessonSelect">
+							<option value="asdf jkl; asdf jkl; fjdk slal">Lesson 1: Home Row (ASDF JKL;)</option>
+							<option value="qwer uiop rew qoi asdf jkl;">Lesson 2: Top Row Mix</option>
+							<option value="zxcv nm,. vcx znm asdf jkl;">Lesson 3: Bottom Row Mix</option>
+						</select>
+						<div class="stats">
+							<div class="card">WPM: 
+								<strong id="wpm">0</strong>
+							</div>
+							<div class="card">Accuracy: 
+								<strong id="acc">100%</strong>
+							</div>
+							<div class="card">Errors: 
+								<strong id="err">0</strong>
+							</div>
+						</div>
+						<div class="target-box" id="targetBox"></div>
+						<div class="finger-banner" id="fingerBanner"></div>
+						<div class="keyboard" id="keyboard"></div>
+					</div>
+					<script> 
+    const FINGER_MAP = { 
+      q:'f-lp', a:'f-lp', z:'f-lp', 
+      w:'f-lr', s:'f-lr', x:'f-lr', 
+      e:'f-lm', d:'f-lm', c:'f-lm', 
+      r:'f-li', f:'f-li', v:'f-li', t:'f-li', g:'f-li', b:'f-li', 
+      ' ':'f-th', 
+      y:'f-ri', h:'f-ri', n:'f-ri', u:'f-ri', j:'f-ri', m:'f-ri', 
+      i:'f-rm', k:'f-rm', ',':'f-rm', 
+      o:'f-rr', l:'f-rr', '.':'f-rr', 
+      p:'f-rp', ';':'f-rp', '/':'f-rp' 
+    }; 
+ 
+    const FINGER_NAMES = { 
+      'f-lp': 'বাম হাতের কনিষ্ঠা (Left Pinky)', 
+      'f-lr': 'বাম হাতের অনামিকা (Left Ring)', 
+      'f-lm': 'বাম হাতের মধ্যমা (Left Middle)', 
+      'f-li': 'বাম হাতের তর্জনী (Left Index)', 
+      'f-th': 'বুড়ো আঙুল (Thumb - Space)', 
+      'f-ri': 'ডান হাতের তর্জনী (Right Index)', 
+      'f-rm': 'ডান হাতের মধ্যমা (Right Middle)', 
+      'f-rr': 'ডান হাতের অনামিকা (Right Ring)', 
+      'f-rp': 'ডান হাতের কনিষ্ঠা (Right Pinky)' 
+    }; 
+ 
+    const ROWS = [ 
+      ['q','w','e','r','t','y','u','i','o','p'], 
+      ['a','s','d','f','g','h','j','k','l',';'], 
+      ['z','x','c','v','b','n','m',',','.','/'], 
+      [' '] 
+    ]; 
+ 
+    const kbEl = document.getElementById('keyboard'); 
+    const keyEls = {}; 
+ 
+    ROWS.forEach(row => { 
+      const rowEl = document.createElement('div'); 
+      rowEl.className = 'row'; 
+      row.forEach(k => { 
+        const el = document.createElement('div'); 
+        const fClass = FINGER_MAP[k] || ''; 
+        el.className = `key ${fClass} ${k === ' ' ? 'space' : ''}`; 
+        el.textContent = k === ' ' ? 'SPACE' : k.toUpperCase(); 
+        rowEl.appendChild(el); 
+        keyEls[k] = el; 
+      }); 
+      kbEl.appendChild(rowEl); 
+    }); 
+ 
+    let text = document.getElementById('lessonSelect').value; 
+    let idx = 0, correct = 0, errors = 0, startTime = null, lastErrorKey = null; 
+ 
+    function renderTarget() { 
+      const box = document.getElementById('targetBox'); 
+      box.innerHTML = ''; 
+      [...text].forEach((ch, i) => { 
+        const span = document.createElement('span'); 
+        span.className = 'char ' + (i < idx ? 'done' : i === idx ? 'current' : ''); 
+        span.textContent = ch === ' ' ? '␣' : ch; 
+        box.appendChild(span); 
+      }); 
+ 
+      Object.values(keyEls).forEach(el => el.classList.remove('active-target')); 
+      const currentChar = text[idx]?.toLowerCase(); 
+      if (currentChar && keyEls[currentChar]) { 
+        keyEls[currentChar].classList.add('active-target'); 
+      } 
+ 
+      const fClass = FINGER_MAP[currentChar]; 
+      document.getElementById('fingerBanner').textContent = 
+        currentChar ? `চাপুন: ${currentChar === ' ' ? 'SPACE' : currentChar.toUpperCase()} — আঙুল: ${FINGER_NAMES[fClass] || ''}` : 'লেসন সম্পন্ন! নতুন লেসন বেছে নিন।'; 
+    } 
+ 
+    function updateStats() { 
+      const mins = startTime ? (Date.now() - startTime) / 60000 : 0; 
+      const wpm = mins > 0 ? Math.round((correct / 5) / mins) : 0; 
+      const total = correct + errors; 
+      const acc = total > 0 ? Math.round((correct / total) * 100) : 100; 
+      document.getElementById('wpm').textContent = wpm; 
+      document.getElementById('acc').textContent = acc + '%'; 
+      document.getElementById('err').textContent = errors; 
+    } 
+ 
+    window.addEventListener('keydown', (e) => { 
+      if (e.key.length !== 1 && e.key !== ' ') return; 
+      e.preventDefault(); 
+      if (!startTime) startTime = Date.now(); 
+ 
+      const pressed = e.key.toLowerCase(); 
+      const expected = text[idx]?.toLowerCase(); 
+      const el = keyEls[pressed]; 
+ 
+      if (pressed === expected) { 
+        correct++; 
+        idx++; 
+        if (el) { el.classList.add('pressed'); setTimeout(() => el.classList.remove('pressed'), 120); } 
+        if (idx >= text.length) idx = 0; 
+      } else { 
+        errors++; 
+        if (el) { el.classList.add('wrong'); setTimeout(() => el.classList.remove('wrong'), 180); } 
+      } 
+      renderTarget(); 
+      updateStats(); 
+    }); 
+ 
+    document.getElementById('lessonSelect').addEventListener('change', (e) => { 
+      text = e.target.value; 
+      idx = 0; correct = 0; errors = 0; startTime = null; 
+      renderTarget(); 
+      updateStats(); 
+    }); 
+ 
+    renderTarget(); 
+  
+					</script>
+				</body>
+			</html>
+		</p>
+	</body>
+</html>
